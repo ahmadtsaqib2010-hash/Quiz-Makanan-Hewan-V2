@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Game Edukasi: F1 2026 Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --f1-red-bright: #FF1801; 
+            --f1-red: #e10600;
+            --f1-black: #0b0b12; 
+            --f1-navy-dark: #111118; 
+            --f1-dark-grey: #22222b;
+            --current-animal-text: #ffffff;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at center, var(--f1-red-bright) 0%, var(--f1-red) 100%);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: env(safe-area-inset-top) 15px env(safe-area-inset-bottom) 15px;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            transition: background 0.5s ease;
+        }
+        
+        .game-card {
+            background: rgba(17, 17, 24, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            max-width: 420px; 
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.4s ease;
+        }
+
+        .f1-logo-container {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            z-index: 10;
+        }
+
+        .f1-logo-img {
+            width: 65px;
+            height: auto;
+        }
+
+        .theme-grid-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            overflow-y: auto;
+            padding-bottom: 1rem;
+        }
+
+        .theme-btn {
+            width: calc(50% - 0.375rem);
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1.25rem;
+            transition: all 0.2s;
+            border: 2px solid #22222b;
+        }
+
+        .theme-btn:last-child:nth-child(odd) {
+            width: 80%;
+            margin-top: 0.5rem;
+        }
+        
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 6px;
+            object-fit: contain;
+        }
+
+        .audio-controls-bottom {
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .music-btn {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 12px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.2s;
+        }
+
+        .option-card {
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.2rem;
+            aspect-ratio: 1/1;
+            border-width: 4px; 
+        }
+
+        .option-card:active {
+            transform: scale(0.92);
+            filter: brightness(1.2);
+        }
+
+        #animal-name {
+            color: var(--current-animal-text);
+            transition: color 0.4s ease;
+        }
+
+        .emoji-hero {
+            font-size: 7rem;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.4));
+        }
+
+        .emoji-option {
+            font-size: 3rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .lights-container {
+            display: flex;
+            gap: 8px;
+            background: #222;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 2px solid #333;
+        }
+
+        .light-unit {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #111;
+        }
+
+        .score-container {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1.2rem;
+        }
+
+        #notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            width: 85%;
+            max-width: 340px;
+            background: white;
+            border-radius: 2.5rem;
+        }
+
+        #notification.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .error-circle {
+            width: 80px;
+            height: 80px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.4);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="notification" class="flex flex-col items-center justify-center p-8 border-4 text-center shadow-2xl">
+    <div id="notif-icon-container" class="flex justify-center items-center mb-4">
+        <div id="notif-icon" class="text-6xl"></div>
+    </div>
+    <div id="notif-text" class="text-2xl font-black text-black uppercase italic leading-tight"></div>
+    <div id="notif-score" class="text-sm font-bold text-gray-500 uppercase mt-2"></div>
+</div>
+
+<div id="game-container" class="w-full flex justify-center">
+    <div class="game-card" id="main-game-card">
+        
+        <!-- Layar: Pilih Tim -->
+        <div id="screen-theme" class="flex flex-col flex-grow p-6 pt-16 text-center">
+            <div class="f1-logo-container">
+                <img id="main-f1-logo" src="" alt="F1 Logo" class="f1-logo-img">
+            </div>
+            <div class="mb-4">
+                 <div class="bg-red-600 px-3 py-1 text-[10px] font-black italic rounded inline-block">2026 SEASON</div>
+            </div>
+            <h1 class="text-3xl font-black mb-1 uppercase italic tracking-tighter">PILIH TIM BALAP</h1>
+            <p class="text-gray-400 text-xs mb-6 font-medium">Klik logo tim untuk memulai musim balap 2026</p>
+            <div id="theme-grid" class="theme-grid-container flex-grow mb-4"></div>
+        </div>
+
+        <!-- Layar: Persiapan Balap -->
+        <div id="screen-start" class="hidden flex flex-col flex-grow p-6 pt-16 text-center justify-between">
+            <div class="f1-logo-container">
+                <img id="start-f1-logo" src="" alt="F1 Logo" class="f1-logo-img">
+            </div>
+            <button onclick="backToThemeSelection()" class="absolute top-6 right-6 text-[10px] font-bold text-gray-500 uppercase italic underline underline-offset-4">Ganti Tim</button>
+            
+            <div class="flex-grow flex flex-col justify-center">
+                <div id="active-logo-container" class="w-48 h-48 mx-auto mb-8 flex items-center justify-center bg-white rounded-[2rem] p-8 shadow-2xl border-2 border-gray-800"></div>
+                <h1 class="text-3xl font-black mb-2 tracking-tighter uppercase italic" id="team-title">TIM F1</h1>
+                <div id="sponsor-badge" class="mb-6 inline-block bg-white text-black px-4 py-1 text-[10px] font-black tracking-widest rounded-full uppercase italic">MAIN SPONSOR</div>
+                <p class="text-gray-400 text-sm px-4 leading-relaxed" id="start-instruction">
+                    Musim 2026 telah tiba! Selesaikan "Formation Lap" untuk memulai balapan utama.
+                </p>
+            </div>
+            
+            <button onclick="startTutorial()" id="btn-start-tutorial" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-5 rounded-2xl text-xl shadow-lg transition active:scale-95 italic uppercase mb-4">
+                Mulai Formation Lap
+            </button>
+        </div>
+
+        <!-- Layar: Permainan (Main) -->
+        <div id="screen-play" class="hidden flex flex-col flex-grow p-6 pt-16 relative">
+            <div id="start-lights-overlay" class="absolute inset-0 bg-black/95 hidden flex-col items-center justify-center z-[80]">
+                <div class="lights-container mb-6">
+                    <div class="light-unit"></div><div class="light-unit"></div><div class="light-unit"></div><div class="light-unit"></div><div class="light-unit"></div>
+                </div>
+                <h3 class="text-white text-xl font-black uppercase italic tracking-widest animate-pulse">GET READY...</h3>
+            </div>
+
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <div id="badge-mode" class="mb-1 inline-block px-3 py-0.5 rounded bg-red-600 text-[9px] font-black italic uppercase">PRACTICE</div>
+                    <h3 class="text-gray-500 font-bold uppercase text-[10px] tracking-widest italic">Indonesian GP</h3>
+                </div>
+                <div class="score-container rounded-xl text-center">
+                    <span class="text-[8px] text-red-500 block font-black uppercase tracking-tight">POINTS</span>
+                    <span id="score-display" class="text-2xl font-black italic">0</span>
+                </div>
+            </div>
+
+            <div class="progress-bar mb-8">
+                <div id="progress-fill" class="h-full bg-red-600 transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="text-center flex-grow flex flex-col justify-center mb-8">
+                <div id="animal-display" class="emoji-hero mb-2">🦁</div>
+                <h2 id="animal-name" class="text-4xl font-black uppercase italic tracking-tighter">SINGA</h2>
+                <div id="animal-accent-line" class="h-1 w-20 bg-red-600 mx-auto rounded-full mt-2"></div>
+            </div>
+
+            <div id="options-grid" class="grid grid-cols-2 gap-4 mb-4"></div>
+        </div>
+
+        <!-- Layar: Hasil Balapan -->
+        <div id="screen-result" class="hidden flex flex-col flex-grow p-8 pt-16 text-center justify-between">
+            <div class="flex-grow flex flex-col justify-center">
+                <h2 id="result-title" class="text-4xl font-black mb-6 italic uppercase tracking-tighter leading-tight">HASIL BALAPAN</h2>
+                <div id="final-emoji" class="text-7xl mb-6">🏆</div>
+                <div class="bg-black/40 p-6 rounded-[2rem] border border-gray-800 mb-8">
+                    <p class="text-gray-500 font-bold text-[10px] tracking-widest uppercase mb-1">SKOR AKHIR</p>
+                    <div id="final-score" class="text-6xl font-black text-white italic">0</div>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-white text-black font-black py-5 rounded-2xl text-xl uppercase italic shadow-lg active:scale-95 transition-transform mb-4">
+                Balapan Lagi
+            </button>
+        </div>
+
+        <!-- Kontrol Audio -->
+        <div class="audio-controls-bottom">
+            <button id="playlist-btn" class="music-btn" onclick="nextTrack()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                <span id="track-name">PLAYLIST</span>
+            </button>
+            <button id="mute-btn" class="music-btn" onclick="toggleMute()">
+                <svg id="mute-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9l-5 5H2v-6h4l5-5v16l-5-5"></path></svg>
+                <span id="mute-text">MUSIC: OFF</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<audio id="bg-music" loop></audio>
+
+<script>
+    const F1_LOGO_URL = 'Logo-F1.png'; 
+
+    const playlist = [
+        { name: "Track: 1", url: "Track 1.mp3" },
+        { name: "Track: 2", url: "Track 2.mp3" },
+        { name: "Track: 3", url: "Track 3.mp3" },
+        { name: "Track: 4", url: "Track 4.mp3" },
+        { name: "Track: 5", url: "Track 5.mp3" }
+    ];
+
+    const themes = {
+        redbull: { 
+            name: 'Red Bull Racing', sponsor: 'ORACLE / FORD', 
+            p: '#0066FE', card: '#00162b', box: '#444444', outlines: ['#FF090C', '#FFCA11'], animalText: '#FFFFFF', logo: 'Logo-Red_Bull_Racing.png',
+            btnColor: '#00162b'
+        },
+        ferrari: { 
+            name: 'Scuderia Ferrari', sponsor: 'HP / SHELL', 
+            p: '#cd0f20', card: '#000000', box: '#444444', outlines: ['#FFCD00', '#0096D6'], animalText: '#FFFFFF', logo: 'Logo-Scuderia_Ferrari.png',
+            btnColor: '#cd0f20'
+        },
+        mercedes: { 
+            name: 'Mercedes-AMG', sponsor: 'PETRONAS', 
+            p: '#A8A19A', card: '#000000', box: '#444444', outlines: ['#00F5D0'], animalText: '#FFFFFF', logo: 'Logo-Mercedes-AMG.png',
+            btnColor: '#00f4d0'
+        },
+        mclaren: { 
+            name: 'McLaren', sponsor: 'MASTERCARD', 
+            p: '#FF8000', card: '#000000', box: '#444444', outlines: ['#FF8000'], animalText: '#FFFFFF', logo: 'Logo-McLaren.png',
+            btnColor: '#000000'
+        },
+        aston: { 
+            name: 'Aston Martin', sponsor: 'ARAMCO / HONDA', 
+            p: '#00665e', card: '#000000', box: '#444444', outlines: ['#CEDC00'], animalText: '#D4DFE4', logo: 'Logo-Aston_Martin.png',
+            btnColor: '#00665e'
+        },
+        alpine: { 
+            name: 'Alpine', sponsor: 'BWT / CASTROL', 
+            p: '#061A4D', card: '#000000', box: '#444444', outlines: ['#FF88BD'], animalText: '#FFFFFF', logo: 'Logo-Alpine.png',
+            btnColor: '#0b93e7'
+        },
+        williams: { 
+            name: 'Williams', sponsor: 'ATLASSIAN', 
+            p: '#0047C6', card: '#000000', box: '#444444', outlines: ['#0AA6F6'], animalText: '#CCCBD1', logo: 'Logo-Williams.png',
+            btnColor: '#1868db'
+        },
+        vcarb: { 
+            name: 'VCARB', sponsor: 'VISA / CASH APP', 
+            p: '#FFFFFF', card: '#1434cb', box: '#444444', outlines: ['#FF090C', '#FFCA11'], animalText: '#000000', logo: 'Logo-VCARB.png',
+            btnColor: '#1434cb'
+        },
+        haas: { 
+            name: 'Haas', sponsor: 'TOYOTA GAZOO RACING', 
+            p: '#FF0000', card: '#000000', box: '#444444', outlines: ['#FF0000'], animalText: '#FFFFFF', logo: 'Logo-HAAS.png',
+            btnColor: '#ffffff'
+        },
+        audi: { 
+            name: 'Audi', sponsor: 'REVOLUT', 
+            p: '#C9C6C0', card: '#000000', box: '#32312f', outlines: ['#FE0000'], animalText: '#FFFFFF', logo: 'Logo-AUDI.png',
+            btnColor: '#433E48'
+        },
+        cadillac: { 
+            name: 'Cadillac', sponsor: 'GM / ANDRETTI', 
+            p: '#32312f', card: '#000000', box: '#32312f', outlines: ['#d5dee6'], animalText: '#C4CEDA', logo: 'Logo-Cadillac.png',
+            btnColor: '#d5dee6'
+        }
+    };
+
+    const database = [
+        { animal: ' 🦁 ', name: 'Singa', food: ' 🥩 ', options: [' 🥩 ', ' 🌿 ', ' 🍌 ', ' 🧀 '] },
+        { animal: ' 🐯 ', name: 'Harimau', food: ' 🥩 ', options: [' 🎋 ', ' 🥩 ', ' 🥜 ', ' 🥕 '] },
+        { animal: ' 🐆 ', name: 'Macan Tutul', food: ' 🥩 ', options: [' 🥩 ', ' 🐟 ', ' 🍯 ', ' 🌽 '] },
+        { animal: ' 🐱 ', name: 'Kucing', food: ' 🐟 ', options: [' 🐟 ', ' 🥩 ', ' 🌿 ', ' 🍎 '] },
+        { animal: ' 🦊 ', name: 'Rubah', food: ' 🥩 ', options: [' 🍌 ', ' 🥩 ', ' 🧀 ', ' 🥕 '] },
+        { animal: ' 🦝 ', name: 'Rakun', food: ' 🍎 ', options: [' 🍎 ', ' 🥩 ', ' 🐟 ', ' 🌿 '] },
+        { animal: ' 🐮 ', name: 'Sapi', food: ' 🌿 ', options: [' 🥩 ', ' 🥜 ', ' 🧀 ', ' 🌿 '] },
+        { animal: ' 🐑 ', name: 'Domba', food: ' 🌿 ', options: [' 🌿 ', ' 🍎 ', ' 🥕 ', ' 🥩 '] },
+        { animal: ' 🐭 ', name: 'Tikus', food: ' 🧀 ', options: [' 🧀 ', ' 🥩 ', ' 🥜 ', ' 🍌 '] },
+        { animal: ' 🐹 ', name: 'Hamster', food: ' 🥜 ', options: [' 🥜 ', ' 🍎 ', ' 🥩 ', ' 🌽 '] },
+        { animal: ' 🐰 ', name: 'Kelinci', food: ' 🥕 ', options: [' 🥕 ', ' 🌿 ', ' 🥜 ', ' 🍌 '] },
+        { animal: ' 🐻 ', name: 'Beruang', food: ' 🍯 ', options: [' 🍯 ', ' 🥩 ', ' 🐟 ', ' 🍎 '] },
+        { animal: ' 🐨 ', name: 'Koala', food: ' 🌿 ', options: [' 🌿 ', ' 🎋 ', ' 🍌 ', ' 🥩 '] },
+        { animal: ' 🐼 ', name: 'Panda', food: ' 🎋 ', options: [' 🎋 ', ' 🌿 ', ' 🍎 ', ' 🐭 '] },
+        { animal: ' 🐸 ', name: 'Katak', food: ' 🪰 ', options: [' 🪰 ', ' 🐟 ', ' 🌿 ', ' 🥩 '] },
+        { animal: ' 🦓 ', name: 'Zebra', food: ' 🌿 ', options: [' 🌿 ', ' 🥩 ', ' 🍌 ', ' 🥕 '] },
+        { animal: ' 🐴 ', name: 'Kuda', food: ' 🥕 ', options: [' 🥕 ', ' 🌿 ', ' 🥩 ', ' 🍎 '] },
+        { animal: ' 🦌 ', name: 'Rusa', food: ' 🌿 ', options: [' 🌿 ', ' 🥩 ', ' 🍎 ', ' 🍌 '] },
+        { animal: ' 🦒 ', name: 'Jerapah', food: ' 🍃 ', options: [' 🍃 ', ' 🌿 ', ' 🍎 ', ' 🥩 '] },
+        { animal: ' 🐘 ', name: 'Gajah', food: ' 🌿 ', options: [' 🌿 ', ' 🍌 ', ' 🥩 ', ' 🎋 '] },
+        { animal: ' 🦏 ', name: 'Badak', food: ' 🌿 ', options: [' 🌿 ', ' 🥩 ', ' 🍎 ', ' 🥕 '] },
+        { animal: ' 🦛 ', name: 'Kudanil', food: ' 🌿 ', options: [' 🌿 ', ' 🥩 ', ' 🐟 ', ' 🍌 '] },
+        { animal: ' 🐒 ', name: 'Monyet', food: ' 🍌 ', options: [' 🍌 ', ' 🍎 ', ' 🥩 ', ' 🌿 '] },
+        { animal: ' 🦍 ', name: 'Gorila', food: ' 🍌 ', options: [' 🍌 ', ' 🌿 ', ' 🥩 ', ' 🍎 '] },
+        { animal: ' 🦧 ', name: 'Orangutan', food: ' 🥭 ', options: [' 🥭 ', ' 🍌 ', ' 🍎 ', ' 🥩 '] },
+        { animal: ' 🐪 ', name: 'Unta', food: ' 🌵 ', options: [' 🌵 ', ' 🌿 ', ' 🥩 ', ' 🍎 '] },
+        { animal: ' 🦙 ', name: 'Llama', food: ' 🌿 ', options: [' 🌿 ', ' 🥩 ', ' 🍌 ', ' 🐭 '] },
+        { animal: ' 🦘 ', name: 'Kangguru', food: ' 🌿 ', options: [' 🌿 ', ' 🥩 ', ' 🥕 ', ' 🍎 '] },
+        { animal: ' 🦥 ', name: 'Kukang', food: ' 🍃 ', options: [' 🍃 ', ' 🌿 ', ' 🍎 ', ' 🍌 '] },
+        { animal: ' 🦨 ', name: 'Sigung', food: ' 🐛 ', options: [' 🐛 ', ' 🥩 ', ' 🍎 ', ' 🌿 '] },
+        { animal: ' 🦔 ', name: 'Landak', food: ' 🐛 ', options: [' 🐛 ', ' 🥜 ', ' 🥩 ', ' 🍎 '] },
+        { animal: ' 🦎 ', name: 'Kadal', food: ' 🪰 ', options: [' 🪰 ', ' 🥩 ', ' 🌿 ', ' 🍎 '] },
+        { animal: ' 🐍 ', name: 'Ular', food: ' 🐭 ', options: [' 🐭 ', ' 🥩 ', ' 🐟 ', ' 🎋 '] },
+        { animal: ' 🐢 ', name: 'Kura-kura', food: ' 🥬 ', options: [' 🥬 ', ' 🌿 ', ' 🍎 ', ' 🍌 '] },
+        { animal: ' 🐳 ', name: 'Paus', food: ' 🦐 ', options: [' 🦐 ', ' 🐟 ', ' 🥩 ', ' 🌿 '] },
+        { animal: ' 🐬 ', name: 'Lumba-lumba', food: ' 🐟 ', options: [' 🐟 ', ' 🦐 ', ' 🥩 ', ' 🌿 '] },
+        { animal: ' 🦈 ', name: 'Hiu', food: ' 🥩 ', options: [' 🥩 ', ' 🐟 ', ' 🦐 ', ' 🦀 '] },
+        { animal: ' 🐟 ', name: 'Ikan', food: ' 🌿 ', options: [' 🌿 ', ' 🦐 ', ' 🐟 ', ' 🥩 '] },
+        { animal: ' 🐠 ', name: 'Ikan Tropis', food: ' 🌿 ', options: [' 🌿 ', ' 🐟 ', ' 🦐 ', ' 🍎 '] },
+        { animal: ' 🐡 ', name: 'Ikan Buntal', food: ' 🐚 ', options: [' 🐚 ', ' 🐟 ', ' 🦐 ', ' 🥩 '] },
+        { animal: ' 🦀 ', name: 'Kepiting', food: ' 🐚 ', options: [' 🐚 ', ' 🐟 ', ' 🥩 ', ' 🌿 '] },
+        { animal: ' 🦞 ', name: 'Lobster', food: ' 🐟 ', options: [' 🐟 ', ' 🦐 ', ' 🐚 ', ' 🥩 '] },
+        { animal: ' 🦐 ', name: 'Udang', food: ' 🌿 ', options: [' 🌿 ', ' 🐟 ', ' 🦐 ', ' 🥩 '] },
+        { animal: ' 🦑 ', name: 'Cumi-cumi', food: ' 🐟 ', options: [' 🐟 ', ' 🦐 ', ' 🥩 ', ' 🌿 '] },
+        { animal: ' 🐙 ', name: 'Gurita', food: ' 🦀 ', options: [' 🦀 ', ' 🐟 ', ' 🦐 ', ' 🥩 '] },
+        { animal: ' 🦭 ', name: 'Anjing Laut', food: ' 🐟 ', options: [' 🐟 ', ' 🥩 ', ' 🦐 ', ' 🌿 '] },
+        { animal: ' 🐊 ', name: 'Buaya', food: ' 🥩 ', options: [' 🥩 ', ' 🐟 ', ' 🦀 ', ' 🎋 '] },
+        { animal: ' 🦦 ', name: 'Berang-berang', food: ' 🐟 ', options: [' 🐟 ', ' 🦐 ', ' 🥩 ', ' 🦀 '] },
+        { animal: ' 🦅 ', name: 'Elang', food: ' 🥩 ', options: [' 🥩 ', ' 🍎 ', ' 🐟 ', ' 🐛 '] },
+        { animal: ' 🦉 ', name: 'Burung Hantu', food: ' 🐭 ', options: [' 🐭 ', ' 🥩 ', ' 🥭 ', ' 🐛 '] },
+        { animal: ' 🦜 ', name: 'Burung Beo', food: ' 🥜 ', options: [' 🥜 ', ' 🍎 ', ' 🍌 ', ' 🌻 '] },
+        { animal: ' 🦆 ', name: 'Bebek', food: ' 🌾 ', options: [' 🌾 ', ' 🌽 ', ' 🐟 ', ' 🌿 '] },
+        { animal: ' 🦢 ', name: 'Angsa', food: ' 🌿 ', options: [' 🌿 ', ' 🌾 ', ' 🐟 ', ' 🍎 '] },
+        { animal: ' 🕊️ ', name: 'Merpati', food: ' 🌾 ', options: [' 🌾 ', ' 🌽 ', ' 🥜 ', ' 🍎 '] },
+        { animal: ' 🐧 ', name: 'Penguin', food: ' 🐟 ', options: [' 🐟 ', ' 🦐 ', ' 🥩 ', ' 🌿 '] },
+        { animal: ' 🦇 ', name: 'Kelelawar', food: ' 🥭 ', options: [' 🍎 ', ' 🍌 ', ' 🥭 ', ' 🐭 '] },
+        { animal: ' 🐝 ', name: 'Lebah', food: ' 🌻 ', options: [' 🌻 ', ' 🍎 ', ' 🍌 ', ' 🌿 '] },
+        { animal: ' 🐔 ', name: 'Ayam', food: ' 🌾 ', options: [' 🌾 ', ' 🌽 ', ' 🐛 ', ' 🍎 '] },
+        { animal: ' 🦃 ', name: 'Kalkun', food: ' 🌽 ', options: [' 🌽 ', ' 🌾 ', ' 🍎 ', ' 🥩 '] }
+    ];
+
+    let currentScore = 0;
+    let currentQuestionIndex = -1;
+    let selectedQuestions = [];
+    let isProcessing = false;
+    let isMuted = true;
+    let currentTrackIndex = 0;
+    let activeTheme = null;
+
+    function initLogos() {
+        document.getElementById('main-f1-logo').src = F1_LOGO_URL;
+        document.getElementById('start-f1-logo').src = F1_LOGO_URL;
+    }
+
+    function renderThemes() {
+        const grid = document.getElementById('theme-grid');
+        grid.innerHTML = '';
+        Object.keys(themes).forEach(key => {
+            const t = themes[key];
+            const btn = document.createElement('div');
+            btn.onclick = () => setTheme(key);
+            btn.className = `theme-btn p-3 hover:border-white transition-all cursor-pointer shadow-lg`;
+            btn.style.backgroundColor = t.btnColor;
+            
+            const lightColors = ['#FFFFFF', '#00F4D0', '#D5DEE6'];
+            const textColor = lightColors.includes(t.btnColor.toUpperCase()) ? 'text-black' : 'text-white';
+            
+            btn.innerHTML = `
+                <img src="${t.logo}" class="logo-img" onerror="this.src='https://via.placeholder.com/60?text=${key.substring(0,2).toUpperCase()}'">
+                <div class="text-[8px] uppercase font-black italic tracking-tighter ${textColor} leading-tight">${t.name}</div>
+            `;
+            grid.appendChild(btn);
+        });
+    }
+
+    function setTheme(team) {
+        activeTheme = themes[team];
+        document.body.style.background = activeTheme.p;
+        document.getElementById('main-game-card').style.backgroundColor = activeTheme.card;
+        document.documentElement.style.setProperty('--current-animal-text', activeTheme.animalText);
+        
+        const accentColor = Array.isArray(activeTheme.outlines) ? activeTheme.outlines : activeTheme.outlines;
+        document.documentElement.style.setProperty('--f1-red-bright', accentColor);
+        document.getElementById('animal-accent-line').style.backgroundColor = accentColor;
+        document.getElementById('progress-fill').style.backgroundColor = accentColor;
+        
+        const startBtn = document.getElementById('btn-start-tutorial');
+        startBtn.style.backgroundColor = accentColor;
+        
+        if (['mercedes', 'aston', 'cadillac'].includes(team)) {
+            startBtn.style.color = '#000000';
+        } else {
+            startBtn.style.color = '#FFFFFF';
+        }
+        
+        document.getElementById('team-title').innerText = activeTheme.name;
+        document.getElementById('sponsor-badge').innerText = activeTheme.sponsor;
+        document.getElementById('active-logo-container').innerHTML = `<img src="${activeTheme.logo}" class="w-full h-full object-contain" onerror="this.src='https://via.placeholder.com/150?text=${team.toUpperCase()}'">`;
+        
+        document.getElementById('screen-theme').classList.add('hidden');
+        document.getElementById('screen-start').classList.remove('hidden');
+    }
+
+    function backToThemeSelection() {
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-theme').classList.remove('hidden');
+        document.body.style.background = 'radial-gradient(circle at center, #FF1801 0%, #e10600 100%)';
+    }
+
+    function startTutorial() {
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-play').classList.remove('hidden');
+        selectedQuestions = [...database].sort(() => 0.5 - Math.random()).slice(0, 5);
+        loadQuestion({ animal: '👨‍🔧', name: 'Mekanik', food: '☕', options: ['☕', '🍌', '🥕', '🌿'] }, true);
+    }
+
+    function loadQuestion(item, isTutorial) {
+        isProcessing = false;
+        document.getElementById('animal-display').innerText = item.animal;
+        document.getElementById('animal-name').innerText = item.name;
+        const badge = document.getElementById('badge-mode');
+        const progress = document.getElementById('progress-fill');
+        
+        if (isTutorial) {
+            badge.innerText = "FORMATION LAP";
+            progress.style.width = "0%";
+        } else {
+            badge.innerText = `LAP ${currentQuestionIndex + 1} / 5`;
+            progress.style.width = `${((currentQuestionIndex + 1) / 5) * 100}%`;
+        }
+
+        const grid = document.getElementById('options-grid');
+        grid.innerHTML = '';
+        
+        const shuffledOptions = [...item.options].sort(() => 0.5 - Math.random());
+        
+        shuffledOptions.forEach((opt, index) => {
+            const btn = document.createElement('div');
+            btn.className = "option-card shadow-lg";
+            
+            if (activeTheme) {
+                btn.style.backgroundColor = activeTheme.box;
+                
+                const colors = Array.isArray(activeTheme.outlines) ? activeTheme.outlines : [activeTheme.outlines];
+                if (colors.length > 1) {
+                    // Logika Selang-seling: A-B (atas), B-A (bawah)
+                    const row = Math.floor(index / 2);
+                    const col = index % 2;
+                    const colorIndex = (row + col) % 2;
+                    btn.style.borderColor = colors[colorIndex];
+                } else {
+                    btn.style.borderColor = colors;
+                }
+            } else {
+                btn.style.backgroundColor = '#22222b';
+                btn.style.borderColor = '#FF1801';
+            }
+            
+            btn.innerHTML = `<div class="emoji-option">${opt}</div>`;
+            btn.onclick = () => checkAnswer(opt, item.food, isTutorial);
+            grid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct, isTutorial) {
+        if (isProcessing) return;
+        isProcessing = true;
+        const isCorrect = (selected === correct);
+        
+        showNotification(isCorrect, isTutorial);
+        
+        if (!isTutorial) {
+            currentScore = isCorrect ? currentScore + 20 : Math.max(0, currentScore - 5);
+            document.getElementById('score-display').innerText = currentScore;
+        }
+        
+        setTimeout(() => {
+            if (isTutorial && isCorrect) runStartLights();
+            else if (isTutorial) isProcessing = false; 
+            else {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < 5) loadQuestion(selectedQuestions[currentQuestionIndex], false);
+                else showResult();
+            }
+        }, 1500); 
+    }
+
+    function showNotification(isCorrect, isTutorial) {
+        const notif = document.getElementById('notification');
+        const iconElem = document.getElementById('notif-icon');
+        const textElem = document.getElementById('notif-text');
+        const scoreElem = document.getElementById('notif-score');
+
+        iconElem.innerHTML = '';
+        
+        if (isTutorial) {
+            if (isCorrect) {
+                iconElem.innerText = "🏁";
+                textElem.innerText = "You're at the grid";
+                scoreElem.innerText = "Get ready";
+            } else {
+                iconElem.innerHTML = `
+                    <div class="error-circle">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </div>
+                `;
+                textElem.innerText = "You're not there yet";
+                scoreElem.innerText = "Try again";
+            }
+        } else {
+            if (isCorrect) {
+                iconElem.innerText = "🏎️";
+                textElem.innerText = "You're in the lead";
+                scoreElem.innerText = "+20 points";
+            } else {
+                iconElem.innerHTML = `
+                    <div class="error-circle">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </div>
+                `;
+                textElem.innerText = "You got a penalty";
+                scoreElem.innerText = "-5 points";
+            }
+        }
+
+        notif.style.borderColor = isCorrect ? "#10b981" : "#ef4444";
+        notif.classList.add('active');
+        setTimeout(() => notif.classList.remove('active'), 1400);
+    }
+
+    function runStartLights() {
+        const overlay = document.getElementById('start-lights-overlay');
+        overlay.style.display = 'flex';
+        const lights = document.querySelectorAll('.light-unit');
+        lights.forEach((l, i) => setTimeout(() => l.style.background = '#ff0000', i * 600));
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            currentQuestionIndex = 0;
+            loadQuestion(selectedQuestions[0], false);
+        }, 3500);
+    }
+
+    function showResult() {
+        document.getElementById('screen-play').classList.add('hidden');
+        document.getElementById('screen-result').classList.remove('hidden');
+        document.getElementById('final-score').innerText = currentScore;
+        const title = document.getElementById('result-title');
+        const emoji = document.getElementById('final-emoji');
+        
+        if (currentScore === 100) { 
+            title.innerText = "World Champion"; 
+            emoji.innerText = "🏆"; 
+        } else if (currentScore > 0 && currentScore < 100) { 
+            title.innerText = "Finish"; 
+            emoji.innerText = "🏁"; 
+        } else { 
+            title.innerText = "DNF"; 
+            emoji.innerText = "❌"; 
+        }
+    }
+
+    function toggleMute() {
+        const m = document.getElementById('bg-music');
+        isMuted = !isMuted;
+        m.muted = isMuted;
+        updateAudioUI();
+        if(!isMuted) {
+            if(!m.src) nextTrack(false); 
+            m.play().catch(e => {});
+        }
+    }
+
+    function nextTrack(forceNext = true) {
+        const m = document.getElementById('bg-music');
+        if (forceNext) currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+        const track = playlist[currentTrackIndex];
+        if(track && track.url !== "") {
+            m.src = track.url;
+            document.getElementById('track-name').innerText = track.name;
+            if(!isMuted) m.play().catch(e => {});
+        } else {
+            document.getElementById('track-name').innerText = "NO TRACK";
+        }
+    }
+
+    function updateAudioUI() {
+        const icon = document.getElementById('mute-icon');
+        const text = document.getElementById('mute-text');
+        if (isMuted) {
+            icon.innerHTML = '<line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9l-5 5H2v-6h4l5-5v16l-5-5"></path>';
+            text.innerText = "MUSIC: OFF";
+        } else {
+            icon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+            text.innerText = "MUSIC: ON";
+        }
+    }
+
+    window.onload = () => {
+        initLogos();
+        renderThemes();
+    };
+</script>
+</body>
+</html>
